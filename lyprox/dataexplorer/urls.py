@@ -15,6 +15,10 @@ urlpatterns = [
     path("table/<int:page_idx>/", views.render_data_table, name="table"),
     path("download/", views.make_csv_download, name="download"),
     path("help/", views.help_view, name="help"),
+    # Upload URLs
+    path("upload/", views.upload_dataset_view, name="upload"),
+    path("uploaded/", views.list_uploaded_datasets_view, name="uploaded_list"),
+    path("uploaded/<int:pk>/delete/", views.delete_uploaded_dataset_view, name="delete_uploaded"),
 ]
 """
 Contains four URL patterns:

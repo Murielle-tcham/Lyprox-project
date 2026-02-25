@@ -10,7 +10,7 @@ from pandas.io.formats.style import Styler
 from pydantic import BaseModel
 
 from lyprox.accounts.models import Institution
-from lyprox.settings import LNLS
+from lyprox.settings import ALL_LNLS, CUSTOM_MODALITIES, LNLS
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ def split_and_capitalize(value: str) -> str:
 
     This is used to format the index of the `pandas.DataFrame` in the table view.
     """
-    if value in LNLS:
+    if value in ALL_LNLS:
         return value
 
     return " ".join([smart_capitalize(word) for word in value.split("_")])
@@ -38,7 +38,8 @@ def map_to_cell_classes(patients: pd.DataFrame) -> pd.DataFrame:
     """Return a class for each cell of the ``patients`` table."""
     consensus = "max_llh" if "max_llh" in patients.columns else "rank"
     classes_map = pd.DataFrame().reindex_like(patients).fillna("")
-    modalities = [consensus, "sonography"] + list(lyutils.get_default_modalities())
+    # Combine default modalities with custom modalities
+    modalities = [consensus] + list(lyutils.get_default_modalities()) + list(CUSTOM_MODALITIES.keys())
 
     for modality in modalities:
         if modality not in patients:
@@ -95,6 +96,12 @@ def style_table(patients: pd.DataFrame) -> Styler:
         ("patient", "#", "id"),
         ("patient", "info", "id"),
         ("dataset", "info", "name"),
+
+        #Ligne rajoutées pour ajouter la liste de colonne à ne pas afficher
+        ("patient", "core", "smoke"),
+        ("patient", "core", "hpv"),
+        ("patient", "core", "surgery"),
+
         # the cols above are deprecated, but may still show up in the datasets
         ("patient", "core", "id"),
         ("patient", "core", "id"),
@@ -114,26 +121,36 @@ def style_table(patients: pd.DataFrame) -> Styler:
         .format(
             formatter=replace_nan,
         )
-        .format(
+    )
+    # Only format institution column if it exists
+    if ("patient", "core", "institution") in patients.columns:
+        result = result.format(
             formatter=get_institution_shortname,
             subset=[("patient", "core", "institution")],
         )
+    result = (
+        result
         .format(
             formatter=lambda d: d.strftime("%Y-%m-%d") if pd.notna(d) else "-",
             subset=[
                 (modality, "core", "date")
-                for modality in lyutils.get_default_modalities()
+                for modality in list(lyutils.get_default_modalities()) + list(CUSTOM_MODALITIES.keys())
+                # Only include date columns that exist in the dataset
+                if (modality, "core", "date") in patients.columns
             ]
-            + [("patient", "core", "diagnose_date")],
+            # Only include diagnose_date if it exists
+            + ([("patient", "core", "diagnose_date")] if ("patient", "core", "diagnose_date") in patients.columns else []),
         )
         .set_sticky(axis="index")
         .set_table_attributes("class='table'")
         .set_td_classes(map_to_cell_classes(patients))
-        .set_properties(
+    )
+    # Only set location column width if it exists (ORL datasets have it, breast cancer doesn't)
+    if ("tumor", "core", "location") in patients.columns:
+        result = result.set_properties(
             **{"min-width": "6rem"},
             subset=[("tumor", "core", "location")],
         )
-    )
     stop_time = time.perf_counter()
     logger.info(
         f"Styling the table took {stop_time - start_time:.2f} seconds. "

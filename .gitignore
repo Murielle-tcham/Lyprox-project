@@ -141,3 +141,14 @@ dmypy.json
 
 # Bulma
 **/custom_bulma/node_modules/
+
+# PyCharm
+.idea/
+
+# Temporary Claude files
+tmpclaude-*
+nul
+
+# Données personnelles
+lyprox/users.json
+lyprox/institution.json

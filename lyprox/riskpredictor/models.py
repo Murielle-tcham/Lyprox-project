@@ -19,6 +19,8 @@ import yaml
 from django.db import models
 from dvc.api import DVCFileSystem
 from lymph.models import HPVUnilateral, Midline, Unilateral
+#Ligne rajoutépour le cas du cancer du sein
+from lyprox.riskpredictor.breast_model import MolecularSubtypeUnilateral
 from lymph.types import Model
 from lyscripts.configs import (
     DeprecatedModelConfig,
@@ -136,19 +138,41 @@ def cached_fetch_model_samples(
     )
     return samples[rand_idx]
 
-
+"""
+Fonction modifié spécifique qu cancer du cou
 @JOBLIB_MEMORY.cache
 def cached_compute_priors(
     model: Model,
     samples: np.ndarray,
     t_stage: str | int,
 ) -> np.ndarray:
-    """Compute the prior state dists for the given model, samples, and t_stage."""
+    #Compute the prior state dists for the given model, samples, and t_stage.
     priors = []
 
     for sample in samples:
         model.set_named_params(*sample)
         priors.append(model.state_dist(t_stage=t_stage))
+
+    return np.stack(priors)
+"""
+#Fonction adaptée pour le cancer du sein
+
+@JOBLIB_MEMORY.cache
+def cached_compute_priors(
+        model: Model,
+        samples: np.ndarray,
+        t_stage: str | int,
+        subtype: str | None = None,
+) -> np.ndarray:
+    """Compute the prior state dists for the given model, samples, and t_stage."""
+    priors = []
+
+    for sample in samples:
+        model.set_named_params(*sample)
+        if subtype is not None:
+            priors.append(model.state_dist(t_stage=t_stage, subtype=subtype))
+        else:
+            priors.append(model.state_dist(t_stage=t_stage))
 
     return np.stack(priors)
 
@@ -234,15 +258,35 @@ class CheckpointModel(loggers.ModelLoggerMixin, models.Model):
             version=version,
         )
 
+    """ Fonction modifiées
+    @property
+    def is_unilateral(self) -> bool:
+        #Check if the model is a `Unilateral` model.
+        return isinstance(self.construct_model(), Unilateral | HPVUnilateral)
+
+    @property
+    def is_midline(self) -> bool:
+        #Check if the model is a `Midline` model.
+        return isinstance(self.construct_model(), Midline)
+    """
+
+    #Fonctions adaptées pour le cancer du sein
+
     @property
     def is_unilateral(self) -> bool:
         """Check if the model is a `Unilateral` model."""
-        return isinstance(self.construct_model(), Unilateral | HPVUnilateral)
+        return isinstance(self.construct_model(), Unilateral | HPVUnilateral | MolecularSubtypeUnilateral)
 
     @property
     def is_midline(self) -> bool:
         """Check if the model is a `Midline` model."""
         return isinstance(self.construct_model(), Midline)
+
+    @property
+    def is_breast(self) -> bool:
+        """Check if the model is a `MolecularSubtypeUnilateral` breast cancer model."""
+        return isinstance(self.construct_model(), MolecularSubtypeUnilateral)
+
 
     def fetch_samples(self) -> np.ndarray:
         """Fetch the model samples from the `HDF5`_ file in the `DVC`_ repo.
@@ -258,23 +302,69 @@ class CheckpointModel(loggers.ModelLoggerMixin, models.Model):
             remote=self.remote,
         )
 
+    """ Fonction ad aptée pour le cancer du sein
     def compute_priors(self, t_stage: int | str) -> np.ndarray:
-        """Compute priors for every T-stage using the model samples."""
+        #Compute priors for every T-stage using the model samples.
         return cached_compute_priors(
             model=self.construct_model(),
             samples=self.fetch_samples(),
             t_stage=t_stage,
         )
-
+    """
+    #Fonction pour le cancer du sein
+    def compute_priors(self, t_stage: int | str, subtype: str | None = None) -> np.ndarray:
+        """Compute priors for every T-stage using the model samples."""
+        return cached_compute_priors(
+            model=self.construct_model(),
+            samples=self.fetch_samples(),
+            t_stage=t_stage,
+            subtype=subtype,
+        )
+    """ Modification a effectué pour le cancer du sein
     def precompute_priors(self) -> None:
-        """Precompute the priors for all T-stages and cache them using `joblib`."""
+        #Precompute the priors for all T-stages and cache them using `joblib`.
         for t_stage in self.construct_model().get_all_distributions():
             priors = self.compute_priors(t_stage=t_stage)
             self.logger.info(
                 f"{self} precomputed prior for {t_stage=} with {priors.shape=}.",
             )
+    """
+
+    #Fonction adaptéde pour le cancer du sein
+
+    def precompute_priors(self) -> None:
+        """Precompute the priors for all T-stages and cache them using `joblib`."""
+        from lyprox.riskpredictor.breast_model import SUBTYPES
+        model = self.construct_model()
+
+        if self.is_breast:
+            for t_stage in model.get_all_distributions():
+                for subtype in SUBTYPES:
+                    priors = self.compute_priors(t_stage=t_stage, subtype=subtype)
+                    self.logger.info(
+                        f"{self} precomputed prior for {t_stage=}, {subtype=} with {priors.shape=}.",
+                    )
+        else:
+            for t_stage in model.get_all_distributions():
+                priors = self.compute_priors(t_stage=t_stage)
+                self.logger.info(
+                    f"{self} precomputed prior for {t_stage=} with {priors.shape=}.",
+                )
+
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         """Fill the cache with precomputed priors before saving the instance."""
         self.precompute_priors()
         return super().save(*args, **kwargs)
+
+"""
+ Pourquoi cette modification est nécessaire
+
+  Dans MolecularSubtypeUnilateral, la méthode state_dist est décorée avec @select_subtype_model qui exige un argument subtype. Sans cette adaptation, precompute_priors
+  appellerait compute_priors sans subtype, ce qui provoquerait un ValueError pour les modèles cancer du sein.
+
+  La logique est :
+  - Modèle sein (is_breast=True) → itère sur les T-stages ET les 4 sous-types (luminal_a, luminal_b, her2_pos, triple_neg)
+  - Modèle cou (is_breast=False) → itère uniquement sur les T-stages (comportement d'origine)
+
+"""

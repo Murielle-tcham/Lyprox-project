@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block head %}
+{% include 'head_content.html' with title="LyProX · Upload Dataset" %}
+{% endblock head %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 class="title">Upload Dataset</h1>
+    <p class="subtitle">Upload a CSV or Excel file with patient data</p>
+
+    <div class="box">
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="field">
+          <label class="label">Dataset File</label>
+          <div class="control">
+            <div class="file has-name is-fullwidth">
+              <label class="file-label">
+                <input class="file-input" type="file" name="file" accept=".csv,.xlsx" required>
+                <span class="file-cta">
+                  <span class="file-icon">
+                    <i class="fas fa-upload"></i>
+                  </span>
+                  <span class="file-label">Choose a file...</span>
+                </span>
+                <span class="file-name">No file selected</span>
+              </label>
+            </div>
+          </div>
+          <p class="help">Supported formats: CSV, XLSX. Must have 3-level column headers.</p>
+        </div>
+
+        <div class="columns">
+          <div class="column">
+            <div class="field">
+              <label class="label">Year</label>
+              <div class="control">
+                <input class="input" type="number" name="year" min="2000" max="2100"
+                       value="{{ form.year.value|default:'' }}" required>
+              </div>
+              {% if form.year.errors %}
+              <p class="help is-danger">{{ form.year.errors.0 }}</p>
+              {% else %}
+              <p class="help">Publication/collection year of the dataset</p>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="column">
+            <div class="field">
+              <label class="label">Institution Shortname</label>
+              <div class="control">
+                <input class="input" type="text" name="institution_shortname"
+                       maxlength="10" placeholder="e.g., usz, clb"
+                       value="{{ form.institution_shortname.value|default:'' }}" required>
+              </div>
+              {% if form.institution_shortname.errors %}
+              <p class="help is-danger">{{ form.institution_shortname.errors.0 }}</p>
+              {% else %}
+              <p class="help">Short code for the institution</p>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="column">
+            <div class="field">
+              <label class="label">Tumor Subsite</label>
+              <div class="control">
+                <input class="input" type="text" name="subsite"
+                       maxlength="100" placeholder="e.g., oropharynx"
+                       value="{{ form.subsite.value|default:'' }}" required>
+              </div>
+              {% if form.subsite.errors %}
+              <p class="help is-danger">{{ form.subsite.errors.0 }}</p>
+              {% else %}
+              <p class="help">Tumor subsite (e.g., oropharynx, multisite)</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="notification is-danger">
+          <button class="delete"></button>
+          <ul>
+            {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        {% if form.file.errors %}
+        <div class="notification is-danger">
+          <button class="delete"></button>
+          <ul>
+            {% for error in form.file.errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <div class="field is-grouped">
+          <div class="control">
+            <button type="submit" class="button is-primary">
+              <span class="icon"><i class="fas fa-upload"></i></span>
+              <span>Upload Dataset</span>
+            </button>
+          </div>
+          <div class="control">
+            <a href="{% url 'dataexplorer:dashboard' %}" class="button is-light">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="content">
+      <h3>Data Format Requirements</h3>
+      <p>Your file must follow the lyDATA schema with a 3-level column structure:</p>
+      <ul>
+        <li><strong>patient/core/{id, institution, sex, age, diagnose_date, ...}</strong></li>
+        <li><strong>tumor/core/{location, subsite, t_stage, ...}</strong></li>
+        <li><strong>&lt;modality&gt;/ipsi/{I, Ia, Ib, II, ...}</strong> - LNL involvement</li>
+        <li><strong>&lt;modality&gt;/contra/{I, Ia, Ib, II, ...}</strong> - LNL involvement</li>
+      </ul>
+      <p>Valid modalities: CT, MRI, PET, FNA, diagnostic_consensus, pathology, pCT</p>
+    </div>
+  </div>
+</section>
+
+<script>
+// Update file name display when file is selected
+document.querySelector('.file-input').addEventListener('change', function(e) {
+  if (e.target.files.length > 0) {
+    document.querySelector('.file-name').textContent = e.target.files[0].name;
+  }
+});
+
+// Close notification on delete button click
+document.querySelectorAll('.notification .delete').forEach(function(button) {
+  button.addEventListener('click', function() {
+    this.parentElement.remove();
+  });
+});
+</script>
+{% endblock content %}

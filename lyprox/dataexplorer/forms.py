@@ -36,7 +36,16 @@ from lydata.utils import get_default_modalities
 from lyprox.dataexplorer.models import DatasetModel
 from lyprox.dataexplorer.subsites import Subsites
 from lyprox.loggers import FormLoggerMixin
-from lyprox.settings import LNLS, TStages
+from lyprox.settings import (
+    ALL_LNLS,
+    CUSTOM_MODALITIES,
+    EXCLUDED_MODALITIES,
+    LNLS,
+    TStages,
+    BreastSubtypes,
+    Laterality,
+    MenopauseStatus,
+)
 from lyprox.utils import form_from_initial
 
 logger = logging.getLogger(__name__)
@@ -211,8 +220,20 @@ class EasySubsiteChoiceField(forms.MultipleChoiceField):
 
 
 def get_modality_choices() -> list[tuple[str, str]]:
-    """Return the choices for the modality field."""
-    return [(mod, mod.replace("_", " ")) for mod in get_default_modalities()]
+    """Return the choices for the modality field.
+
+    Combines default modalities from lydata with custom modalities from settings.
+    Excludes modalities listed in EXCLUDED_MODALITIES.
+    """
+    # Get default modalities from lydata (excluding excluded ones)
+    choices = [
+        (mod, mod.replace("_", " "))
+        for mod in get_default_modalities()
+        if mod not in EXCLUDED_MODALITIES
+    ]
+    # Add custom modalities from settings
+    choices.extend([(mod, mod.replace("_", " ")) for mod in CUSTOM_MODALITIES])
+    return choices
 
 
 T = TypeVar("T", bound="DataexplorerForm")
@@ -242,7 +263,7 @@ class DataexplorerForm(FormLoggerMixin, forms.Form):
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs=checkbox_attrs),
         choices=get_modality_choices(),
-        initial=["CT", "MRI", "PET", "FNA", "diagnostic_consensus", "pathology", "pCT"],
+        initial=["MRI", "PET", "FNA", "pathology"],
     )
     """Which modalities to combine into a consensus diagnosis."""
 
@@ -259,8 +280,8 @@ class DataexplorerForm(FormLoggerMixin, forms.Form):
 
     datasets = forms.ModelMultipleChoiceField(
         widget=forms.CheckboxSelectMultiple(attrs=checkbox_attrs),
-        queryset=DatasetModel.objects.all().filter(is_private=False),
-        initial=DatasetModel.objects.all().filter(is_private=False),
+        queryset=DatasetModel.objects.filter(is_private=False, is_uploaded=False),
+        initial=DatasetModel.objects.filter(is_private=False, is_uploaded=False),
         required=False,
     )
     """Patients from which datasets to include in the query."""
@@ -307,6 +328,50 @@ class DataexplorerForm(FormLoggerMixin, forms.Form):
     )
     """Filter by whether the tumor crosses the mid-sagittal plane."""
 
+    # =========================================================================
+    # Breast Cancer Specific Fields
+    # =========================================================================
+
+    subtype = forms.MultipleChoiceField(
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "checkbox"}),
+        choices=BreastSubtypes.choices,
+        initial=[choice[0] for choice in BreastSubtypes.choices],
+        required=False,
+    )
+    """Molecular subtype of the breast tumor."""
+
+    # Note: ER, PgR, and HER2 status are scoring values (e.g., Allred scores 0-8),
+    # not boolean values. They are displayed in statistics but cannot be used as
+    # simple yes/no filters. The statistics will show the distribution of scores.
+
+    laterality = forms.MultipleChoiceField(
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "checkbox"}),
+        choices=Laterality.choices,
+        initial=[choice[0] for choice in Laterality.choices],
+        required=False,
+    )
+    """Tumor laterality (left or right)."""
+
+    menopause = forms.MultipleChoiceField(
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "checkbox"}),
+        choices=MenopauseStatus.choices,
+        initial=[choice[0] for choice in MenopauseStatus.choices],
+        required=False,
+    )
+    """Menopausal status of the patient."""
+
+    neoadjuvant = ThreeWayToggle(
+        widget_label="neoadjuvant",
+        widget_tooltip="Patient received neoadjuvant treatment",
+    )
+    """Did the patient receive neoadjuvant treatment?"""
+
+    multifocal = ThreeWayToggle(
+        widget_label="multifocal",
+        widget_tooltip="Tumor is multifocal",
+    )
+    """Is the tumor multifocal?"""
+
     show_percent = forms.BooleanField(
         required=False,
         initial=False,
@@ -343,7 +408,11 @@ class DataexplorerForm(FormLoggerMixin, forms.Form):
         self.add_lnl_toggle_buttons()
 
     def update_dataset_options(self, user) -> None:
-        """Update the `DatasetModel` choices based on the ``user``'s permissions."""
+        """Update the `DatasetModel` choices based on the ``user``'s permissions.
+
+        Authenticated users can see all datasets (public, private, and uploaded).
+        Anonymous users can only see public GitHub datasets (no uploaded datasets).
+        """
         if user.is_authenticated:
             self.fields["datasets"].queryset = DatasetModel.objects.all()
             self.fields["datasets"].initial = DatasetModel.objects.all()
@@ -356,7 +425,7 @@ class DataexplorerForm(FormLoggerMixin, forms.Form):
     def add_lnl_toggle_buttons(self) -> None:
         """Add all LNL toggle buttons to the form."""
         for side in ["ipsi", "contra"]:
-            for lnl in LNLS:
+            for lnl in ALL_LNLS:
                 if lnl in ["I", "II", "V"]:
                     self.fields[f"{side}_{lnl}"] = ThreeWayToggle(
                         widget_option_attrs={"onclick": "superClickHandler(this)"},
@@ -407,17 +476,17 @@ class DataexplorerForm(FormLoggerMixin, forms.Form):
         definition, superlevel II is involved as soon as one of the sublevels harbors
         disease.
         """
-        for side in ["ipsi", "contra"]:
-            for lnl in ["I", "II", "V"]:
-                a = cleaned_data[f"{side}_{lnl}a"]
-                b = cleaned_data[f"{side}_{lnl}b"]
-
-                if a is True or b is True:
-                    cleaned_data[f"{side}_{lnl}"] = True
-                if a is False and b is False:
-                    cleaned_data[f"{side}_{lnl}"] = False
-
-        return cleaned_data
+#        for side in ["ipsi", "contra"]:
+#            for lnl in ["I", "II", "V"]:
+#                a = cleaned_data[f"{side}_{lnl}a"]
+#                b = cleaned_data[f"{side}_{lnl}b"]
+#
+#                if a is True or b is True:
+#                    cleaned_data[f"{side}_{lnl}"] = True
+#                if a is False and b is False:
+#                    cleaned_data[f"{side}_{lnl}"] = False
+#
+#        return cleaned_data
 
     def clean(self) -> dict[str, Any]:
         """Clean the form data.
@@ -441,4 +510,66 @@ class DataexplorerForm(FormLoggerMixin, forms.Form):
         cleaned_data = self.check_lnl_conflicts(cleaned_data)
 
         self.logger.debug(f"cleaned data: {cleaned_data}")
+        return cleaned_data
+
+
+class DatasetUploadForm(forms.Form):
+    """Form for uploading user datasets."""
+
+    file = forms.FileField(
+        label="Dataset File",
+        help_text="Upload a CSV or Excel file with 3-level column headers",
+        widget=forms.FileInput(attrs={"class": "file-input", "accept": ".csv,.xlsx"}),
+    )
+    year = forms.IntegerField(
+        label="Year",
+        min_value=2000,
+        max_value=2100,
+        help_text="Publication/collection year of the dataset",
+    )
+    institution_shortname = forms.CharField(
+        max_length=10,
+        label="Institution Shortname",
+        help_text="Short code for the institution (e.g., 'usz', 'clb')",
+    )
+    subsite = forms.CharField(
+        max_length=100,
+        label="Tumor Subsite",
+        help_text="Tumor subsite (e.g., 'oropharynx', 'multisite')",
+    )
+
+    def clean_file(self):
+        """Validate the uploaded file."""
+        file = self.cleaned_data.get("file")
+        if file:
+            # Check file extension
+            ext = file.name.lower().split(".")[-1]
+            if ext not in ["csv", "xlsx"]:
+                raise ValidationError("Only CSV and XLSX files are supported.")
+
+            # Check file size (max 50MB)
+            if file.size > 50 * 1024 * 1024:
+                raise ValidationError("File size must be less than 50MB.")
+
+        return file
+
+    def clean(self):
+        """Cross-field validation including file content validation."""
+        cleaned_data = super().clean()
+
+        file = cleaned_data.get("file")
+        if file:
+            from lyprox.dataexplorer.validation import validate_uploaded_file
+
+            # Reset file pointer for validation
+            file.seek(0)
+            df, errors = validate_uploaded_file(file)
+            file.seek(0)  # Reset again for saving
+
+            if errors:
+                raise ValidationError(errors)
+
+            # Store validated DataFrame for later use
+            self._validated_df = df
+
         return cleaned_data

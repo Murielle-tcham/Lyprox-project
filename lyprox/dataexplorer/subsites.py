@@ -30,61 +30,61 @@ class Subsites:
     >>> Subsites.all_values()   # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
     ['C01', 'C01.9', ..., 'C32.9']
     """
+    #Modifictaions effectuées ici
+    #class BaseOfTongue(models.TextChoices):
+    #    """Tumor subsites in the base of the tongue."""
 
-    class BaseOfTongue(models.TextChoices):
-        """Tumor subsites in the base of the tongue."""
+    #    C01 = "C01", "Base of Tongue"
+    #    C01_9 = "C01.9", "Base of Tongue"  # invalid ICD-10 code, but often used
 
-        C01 = "C01", "Base of Tongue"
-        C01_9 = "C01.9", "Base of Tongue"  # invalid ICD-10 code, but often used
+    #class Tongue(models.TextChoices):
+    #    """Tumor subsites in the tongue."""
 
-    class Tongue(models.TextChoices):
-        """Tumor subsites in the tongue."""
+    #    C02 = "C02", "Tongue"
+    #    C02_0 = "C02.0", "Dorsal surface of tongue"
+    #    C02_1 = "C02.1", "Border of tongue"
+    #    C02_2 = "C02.2", "Ventral surface of tongue"
+    #    C02_3 = "C02.3", "Anterior two-thirds of tongue"
+    #    C02_4 = "C02.4", "Lingual tonsil"
+    #    C02_8 = "C02.8", "Overlapping lesion of tongue"
+    #    C02_9 = "C02.9", "Tongue, unspecified"
 
-        C02 = "C02", "Tongue"
-        C02_0 = "C02.0", "Dorsal surface of tongue"
-        C02_1 = "C02.1", "Border of tongue"
-        C02_2 = "C02.2", "Ventral surface of tongue"
-        C02_3 = "C02.3", "Anterior two-thirds of tongue"
-        C02_4 = "C02.4", "Lingual tonsil"
-        C02_8 = "C02.8", "Overlapping lesion of tongue"
-        C02_9 = "C02.9", "Tongue, unspecified"
+    #class Gum(models.TextChoices):
+    #    """Tumor subsites in the gums."""
 
-    class Gum(models.TextChoices):
-        """Tumor subsites in the gums."""
+    #    C03 = "C03", "Gum"
+    #    C03_0 = "C03.0", "Upper gum"
+    #    C03_1 = "C03.1", "Lower gum"
+    #    C03_9 = "C03.9", "Gum, unspecified"
 
-        C03 = "C03", "Gum"
-        C03_0 = "C03.0", "Upper gum"
-        C03_1 = "C03.1", "Lower gum"
-        C03_9 = "C03.9", "Gum, unspecified"
+    #class FloorOfMouth(models.TextChoices):
+    #    """Tumor subsites in the floor of the mouth."""
 
-    class FloorOfMouth(models.TextChoices):
-        """Tumor subsites in the floor of the mouth."""
+    #    C04 = "C04", "Floor of Mouth"
+    #    C04_0 = "C04.0", "Anterior floor of mouth"
+    #    C04_1 = "C04.1", "Lateral floor of mouth"
+    #    C04_8 = "C04.8", "Overlapping lesion of floor of mouth"
+    #    C04_9 = "C04.9", "Floor of mouth, unspecified"
 
-        C04 = "C04", "Floor of Mouth"
-        C04_0 = "C04.0", "Anterior floor of mouth"
-        C04_1 = "C04.1", "Lateral floor of mouth"
-        C04_8 = "C04.8", "Overlapping lesion of floor of mouth"
-        C04_9 = "C04.9", "Floor of mouth, unspecified"
+    #class Palate(models.TextChoices):
+    #    """Tumor subsites in the palate."""
 
-    class Palate(models.TextChoices):
-        """Tumor subsites in the palate."""
+    #    C05 = "C05", "Palate"
+    #    C05_0 = "C05.0", "Hard palate"
+    #    C05_1 = "C05.1", "Soft palate"
+    #    C05_2 = "C05.2", "Uvula"
+    #    C05_8 = "C05.8", "Overlapping lesion of palate"
+    #    C05_9 = "C05.9", "Palate, unspecified"
 
-        C05 = "C05", "Palate"
-        C05_0 = "C05.0", "Hard palate"
-        C05_1 = "C05.1", "Soft palate"
-        C05_2 = "C05.2", "Uvula"
-        C05_8 = "C05.8", "Overlapping lesion of palate"
-        C05_9 = "C05.9", "Palate, unspecified"
+    #class Cheek(models.TextChoices):
+    #    """Tumor subsites in the gums and cheeks."""
 
-    class Cheek(models.TextChoices):
-        """Tumor subsites in the gums and cheeks."""
-
-        C06 = "C06", "Other and unspecified parts of mouth"
-        C06_0 = "C06.0", "Cheek mucosa"
-        C06_1 = "C06.1", "Vestibule of mouth"
-        C06_2 = "C06.2", "Retromolar area"
-        C06_8 = "C06.8", "Overlapping lesion of other and unspecified parts of mouth"
-        C06_9 = "C06.9", "Mouth, unspecified"
+    #    C06 = "C06", "Other and unspecified parts of mouth"
+    #    C06_0 = "C06.0", "Cheek mucosa"
+    #    C06_1 = "C06.1", "Vestibule of mouth"
+    #    C06_2 = "C06.2", "Retromolar area"
+    #    C06_8 = "C06.8", "Overlapping lesion of other and unspecified parts of mouth"
+    #   C06_9 = "C06.9", "Mouth, unspecified"
 
     # class Glands(models.TextChoices):
     #     """Tumor subsites in the glands."""
@@ -93,49 +93,63 @@ class Subsites:
     #     C08_1 = "C08.1", "Sublingual gland"
     #     C08_9 = "C08.9", "Major salivary gland, unspecified"
 
-    class Tonsil(models.TextChoices):
-        """Tumor subsites in the tonsils."""
+    #class Tonsil(models.TextChoices):
+    #    """Tumor subsites in the tonsils."""
 
-        C09 = "C09", "Tonsil"
-        C09_0 = "C09.0", "Tonsillar fossa"
-        C09_1 = "C09.1", "Tonsillar pillar (anterior)(posterior)"
-        C09_8 = "C09.8", "Overlapping lesion of tonsil"
-        C09_9 = "C09.9", "Tonsil, unspecified"
+    #    C09 = "C09", "Tonsil"
+    #    C09_0 = "C09.0", "Tonsillar fossa"
+    #    C09_1 = "C09.1", "Tonsillar pillar (anterior)(posterior)"
+    #    C09_8 = "C09.8", "Overlapping lesion of tonsil"
+    #    C09_9 = "C09.9", "Tonsil, unspecified"
 
-    class Oropharynx(models.TextChoices):
-        """Tumor subsites in the rest of the oropharynx."""
+    #class Oropharynx(models.TextChoices):
+     #   """Tumor subsites in the rest of the oropharynx."""
 
-        C10 = "C10", "Oropharynx"
-        C10_0 = "C10.0", "Vallecula"
-        C10_1 = "C10.1", "Anterior surface of epiglottis"
-        C10_2 = "C10.2", "Lateral wall of oropharynx"
-        C10_3 = "C10.3", "Posterior wall of oropharynx"
-        C10_4 = "C10.4", "Branchial cleft"
-        C10_8 = "C10.8", "Overlapping lesion of oropharynx"
-        C10_9 = "C10.9", "Oropharynx, unspecified"
+    #    C10 = "C10", "Oropharynx"
+    #    C10_0 = "C10.0", "Vallecula"
+    #    C10_1 = "C10.1", "Anterior surface of epiglottis"
+    #    C10_2 = "C10.2", "Lateral wall of oropharynx"
+    #    C10_3 = "C10.3", "Posterior wall of oropharynx"
+    #    C10_4 = "C10.4", "Branchial cleft"
+    #    C10_8 = "C10.8", "Overlapping lesion of oropharynx"
+    #    C10_9 = "C10.9", "Oropharynx, unspecified"
 
-    class Hypopharynx(models.TextChoices):
-        """Tumor subsites in the rest of the hypopharynx."""
+    #class Hypopharynx(models.TextChoices):
+    #    """Tumor subsites in the rest of the hypopharynx."""
 
-        C12 = "C12", "Piriform sinus"
-        C12_9 = "C12.9", "Piriform sinus"  # invalid ICD-10 code, but often used
-        C13 = "C13", "Hypopharynx"
-        C13_0 = "C13.0", "Postcricoid region"
-        C13_1 = "C13.1", "Aryepiglottic fold, hypopharyngeal aspect"
-        C13_2 = "C13.2", "Posterior wall of hypopharynx"
-        C13_8 = "C13.8", "Overlapping lesion of hypopharynx"
-        C13_9 = "C13.9", "Hypopharynx, unspecified"
+    #    C12 = "C12", "Piriform sinus"
+    #    C12_9 = "C12.9", "Piriform sinus"  # invalid ICD-10 code, but often used
+    #    C13 = "C13", "Hypopharynx"
+    #    C13_0 = "C13.0", "Postcricoid region"
+    #    C13_1 = "C13.1", "Aryepiglottic fold, hypopharyngeal aspect"
+    #    C13_2 = "C13.2", "Posterior wall of hypopharynx"
+    #    C13_8 = "C13.8", "Overlapping lesion of hypopharynx"
+    #    C13_9 = "C13.9", "Hypopharynx, unspecified"
 
-    class Larynx(models.TextChoices):
-        """Tumor subsites in the rest of the larynx."""
+    #class Larynx(models.TextChoices):
+     #   """Tumor subsites in the rest of the larynx."""
 
-        C32 = "C32", "Larynx"
-        C32_0 = "C32.0", "Glottis"
-        C32_1 = "C32.1", "Supraglottis"
-        C32_2 = "C32.2", "Subglottis"
-        C32_3 = "C32.3", "Laryngeal cartilage"
-        C32_8 = "C32.8", "Overlapping lesion of larynx"
-        C32_9 = "C32.9", "Larynx, unspecified"
+        #C32 = "C32", "Larynx"
+        #C32_0 = "C32.0", "Glottis"
+        #C32_1 = "C32.1", "Supraglottis"
+        #C32_2 = "C32.2", "Subglottis"
+        #C32_3 = "C32.3", "Laryngeal cartilage"
+        #C32_8 = "C32.8", "Overlapping lesion of larynx"
+        #C32_9 = "C32.9", "Larynx, unspecified"
+
+    class Breast(models.TextChoices):
+        """Tumor subsites in the breast (cancer du sein)."""
+
+        C50 = "C50", "Sein"
+        C50_0 = "C50.0", "Mamelon"
+        C50_1 = "C50.1", "Partie centrale"
+        C50_2 = "C50.2", "Quadrant supéro-interne"
+        C50_3 = "C50.3", "Quadrant inféro-interne"
+        C50_4 = "C50.4", "Quadrant supéro-externe"
+        C50_5 = "C50.5", "Quadrant inféro-externe"
+        C50_6 = "C50.6", "Prolongement axillaire"
+        C50_8 = "C50.8", "Lésion à localisations contiguës"
+        C50_9 = "C50.9", "Sein, SAI"
 
     @classmethod
     def get_subsite_enums(cls) -> dict[str, models.enums.ChoicesMeta]:

@@ -97,5 +97,14 @@
         "is_active": true,
         "is_staff": false,
         "is_superuser": false
-    }
+    },
+    {
+        "email": "tchamakammurielle@gmail.com",
+        "first_name": "Murielle Danielle",
+        "last_name": "Tchamakam Djiowa",
+        "institution": "ULB",
+        "is_active": true,
+        "is_staff": false,
+        "is_superuser": false
+  }
 ]

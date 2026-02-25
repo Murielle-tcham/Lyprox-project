@@ -37,6 +37,7 @@ def compute_posteriors(
     midext: bool | None = None,
     specificity: float = 0.9,
     sensitivity: float = 0.9,
+    subtype: str | None = None,      #paramètre ajouté pour le cas du cancer du sein
 ) -> np.ndarray:
     """Compute the posterior state dists for the given model, priors, and diagnosis."""
     modality_config = ModalityConfig(spec=specificity, sens=sensitivity)
@@ -44,16 +45,30 @@ def compute_posteriors(
     posteriors = []
     midext_kwarg = {"midext": midext} if isinstance(model, Midline) else {}
 
+    """Fonction modifiée
     if isinstance(model, Unilateral | HPVUnilateral):
         diagnosis = diagnosis.ipsi
     else:
         diagnosis = diagnosis.model_dump()
+    """
+
+    #Fonction adaptée pour le sein
+    from lyprox.riskpredictor.breast_model import MolecularSubtypeUnilateral
+
+    if isinstance(model, Unilateral | HPVUnilateral | MolecularSubtypeUnilateral):
+        diagnosis = diagnosis.ipsi
+    else:
+        diagnosis = diagnosis.model_dump()
+
+    #Definition du paramètre spécifique pour le cancer du sein
+    subtype_kwarg = {"subtype": subtype} if subtype is not None else {}
 
     for prior in priors:
         posterior = model.posterior_state_dist(
             given_state_dist=prior,
             given_diagnosis=diagnosis,
             **midext_kwarg,
+            **subtype_kwarg, #paramètre du sein rajouté
         )
         posteriors.append(posterior)
 
@@ -113,7 +128,11 @@ def create_risks_fields_and_kwargs(
     state_dists: np.ndarray,
     lnls: list[str],
     keys_to_consider: Container[str],
+    subtype: str | None = None,      # paramètre ajoutée pour le cancer du sein
 ) -> tuple[dict[str, tuple[type, ...]], dict[str, dict]]:
+
+    #Création du paamètre spécifique pour le cancer du sein
+    subtype_kwarg = {"subtype": subtype} if subtype is not None else {}
     """Create the fields and kwargs for dynamically created pydantic ``Risks`` model."""
     fields, kwargs = {}, {}
     for side in ["ipsi", "contra"]:
@@ -132,6 +151,7 @@ def create_risks_fields_and_kwargs(
                     model.marginalize(
                         involvement=involvement,
                         given_state_dist=dist,
+                        **subtype_kwarg,  # oaramètre ajouter pour le cancer du sein
                     )
                     for dist in state_dists
                 ]
@@ -157,23 +177,27 @@ def compute_risks(
     """
     start_time = time.perf_counter()
 
+    subtype = form_data.get("subtype", None)  # paramètre ajouté
     model = checkpoint.construct_model()
-    priors = checkpoint.compute_priors(t_stage=form_data["t_stage"])
+    priors = checkpoint.compute_priors(t_stage=form_data["t_stage"],subtype=subtype,) #subtype est le paramètre ajouté pour le cancer du sein
     diagnosis = assemble_diagnosis(form_data=form_data, lnls=lnls)
 
     posteriors = compute_posteriors(
         model=model,
         priors=priors,
         diagnosis=diagnosis,
-        midext=form_data["midext"],
+        #midext=form_data["midext"], # qui est spécifique pour le cancer du cou
+        midext=form_data.get("midext", None), #On rajoute None à midext car le formulaire sein n'a pas de champ midext
         specificity=form_data["specificity"],
         sensitivity=form_data["sensitivity"],
+        subtype=subtype, #Paramètre ajouté pour le cancer du sein
     )
     fields, kwargs = create_risks_fields_and_kwargs(
         model=model,
         state_dists=posteriors,
         lnls=lnls,
         keys_to_consider=form_data,
+        subtype=subtype, #paramètre ajouté pour le cancer du sein
     )
     Risks = create_model("Risks", __base__=BaseModel, **fields)  # noqa: N806
     risks = Risks(**kwargs)

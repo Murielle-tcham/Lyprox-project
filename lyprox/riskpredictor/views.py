@@ -15,6 +15,7 @@ from lymph.types import Model
 from lyprox.loggers import ViewLoggerMixin
 from lyprox.riskpredictor import predict
 from lyprox.riskpredictor.forms import CheckpointModelForm, RiskpredictorForm
+from lyprox.riskpredictor.breast_model import MolecularSubtypeUnilateral
 from lyprox.riskpredictor.models import (
     CheckpointModel,
     cached_construct_model_and_add_dists,
@@ -27,6 +28,9 @@ def retrieve_graph_representation(model: Model) -> graph.Representation:
     """Retrieve the graph representation from a model."""
     if hasattr(model, "graph"):
         return model.graph
+    #Ligne rajouté dans le cas du cancer du sein
+    if hasattr(model, "luminal_a"):
+        return retrieve_graph_representation(model.luminal_a)
 
     if hasattr(model, "hpv"):
         return retrieve_graph_representation(model.hpv)

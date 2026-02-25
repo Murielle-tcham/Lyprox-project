@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block head %}
+{% include 'head_content.html' with title="LyProX · Delete Dataset" %}
+{% endblock head %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 class="title">Delete Dataset</h1>
+
+    <div class="box">
+      <div class="content">
+        <p>Are you sure you want to delete the following dataset?</p>
+
+        <table class="table">
+          <tr>
+            <th>Name</th>
+            <td>{{ dataset.name }}</td>
+          </tr>
+          <tr>
+            <th>Year</th>
+            <td>{{ dataset.year }}</td>
+          </tr>
+          <tr>
+            <th>Institution</th>
+            <td>{{ dataset.institution.shortname|upper }}</td>
+          </tr>
+          <tr>
+            <th>Subsite</th>
+            <td>{{ dataset.subsite }}</td>
+          </tr>
+          {% if dataset.uploaded_by %}
+          <tr>
+            <th>Uploaded By</th>
+            <td>{{ dataset.uploaded_by.email }}</td>
+          </tr>
+          {% endif %}
+          {% if dataset.upload_date %}
+          <tr>
+            <th>Upload Date</th>
+            <td>{{ dataset.upload_date|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endif %}
+        </table>
+
+        <div class="notification is-warning is-light">
+          <strong>Warning:</strong> This action cannot be undone. The dataset file will be permanently deleted.
+        </div>
+      </div>
+
+      <form method="POST">
+        {% csrf_token %}
+        <div class="field is-grouped">
+          <div class="control">
+            <button type="submit" class="button is-danger">
+              <span class="icon"><i class="fas fa-trash"></i></span>
+              <span>Delete Dataset</span>
+            </button>
+          </div>
+          <div class="control">
+            <a href="{% url 'dataexplorer:uploaded_list' %}" class="button is-light">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock content %}

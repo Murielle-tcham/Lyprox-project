@@ -20,5 +20,18 @@
       title="videos and descriptions on how to use the dashboard">
       Help
     </a>
+    {% if user.is_authenticated %}
+    <hr class="navbar-divider">
+    <a href="{% url 'dataexplorer:upload' %}" class="navbar-item"
+      title="upload your own dataset">
+      <span class="icon"><i class="fas fa-upload"></i></span>
+      <span>Upload Dataset</span>
+    </a>
+    <a href="{% url 'dataexplorer:uploaded_list' %}" class="navbar-item"
+      title="view uploaded datasets">
+      <span class="icon"><i class="fas fa-list"></i></span>
+      <span>Uploaded Datasets</span>
+    </a>
+    {% endif %}
   </div>
 </div>

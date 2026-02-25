@@ -17,6 +17,7 @@ from lymph import graph, models
 from lyprox import loggers
 from lyprox.dataexplorer.forms import ThreeWayToggle
 from lyprox.riskpredictor.models import CheckpointModel
+from lyprox.riskpredictor.breast_model import MolecularSubtypeUnilateral
 from lyprox.utils import form_from_initial
 
 
@@ -183,6 +184,15 @@ class RiskpredictorForm(forms.Form):
     )
     """The sensitivity of the entered diagnosis."""
 
+    #Fonction spécifique au cancer du sein
+    def add_subtype_field(self) -> None:
+        """Add the field for the molecular subtype."""
+        from lyprox.riskpredictor.breast_model import SUBTYPES
+        self.fields["subtype"] = forms.ChoiceField(
+            choices=[(s, s) for s in SUBTYPES],
+            initial=SUBTYPES[0],
+        )
+
     def __init__(
         self,
         *args,
@@ -201,6 +211,11 @@ class RiskpredictorForm(forms.Form):
             if isinstance(self.model, models.Midline):
                 self.add_midext_field()
 
+            from lyprox.riskpredictor.breast_model import MolecularSubtypeUnilateral, SUBTYPES
+
+            if isinstance(self.model, MolecularSubtypeUnilateral):
+                self.add_subtype_field()
+
     def get_lnls(self) -> dict[str, graph.LymphNodeLevel]:
         """Get the lymph node levels from the model."""
         if isinstance(self.model, models.Unilateral):
@@ -211,6 +226,9 @@ class RiskpredictorForm(forms.Form):
             return self.model.ipsi.graph.lnls
         if isinstance(self.model, models.Midline):
             return self.model.ext.ipsi.graph.lnls
+        # Modification rajouté pour le cas du cancer du sein
+        if isinstance(self.model, MolecularSubtypeUnilateral):
+            return self.model.luminal_a.graph.lnls
 
         raise RuntimeError(f"Model type {type(self.model)} not recognized.")
 

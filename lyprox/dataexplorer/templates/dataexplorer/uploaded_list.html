@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block head %}
+{% include 'head_content.html' with title="LyProX · Uploaded Datasets" %}
+{% endblock head %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="level">
+      <div class="level-left">
+        <div class="level-item">
+          <h1 class="title">Uploaded Datasets</h1>
+        </div>
+      </div>
+      <div class="level-right">
+        <div class="level-item">
+          <a href="{% url 'dataexplorer:upload' %}" class="button is-primary">
+            <span class="icon"><i class="fas fa-upload"></i></span>
+            <span>Upload New Dataset</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="notification is-{{ message.tags }}">
+      <button class="delete"></button>
+      {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if datasets %}
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead>
+          <tr>
+            <th>Dataset Name</th>
+            <th>Year</th>
+            <th>Institution</th>
+            <th>Subsite</th>
+            <th>Uploaded By</th>
+            <th>Upload Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dataset in datasets %}
+          <tr>
+            <td>
+              <span class="tag is-info is-light">
+                <span class="icon"><i class="fas fa-upload"></i></span>
+                <span>{{ dataset.name }}</span>
+              </span>
+            </td>
+            <td>{{ dataset.year }}</td>
+            <td>{{ dataset.institution.shortname|upper }}</td>
+            <td>{{ dataset.subsite }}</td>
+            <td>
+              {% if dataset.uploaded_by %}
+              {{ dataset.uploaded_by.email }}
+              {% else %}
+              <span class="has-text-grey">Unknown</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if dataset.upload_date %}
+              {{ dataset.upload_date|date:"Y-m-d H:i" }}
+              {% else %}
+              <span class="has-text-grey">N/A</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if request.user == dataset.uploaded_by or request.user.is_staff %}
+              <a href="{% url 'dataexplorer:delete_uploaded' pk=dataset.pk %}"
+                 class="button is-small is-danger is-outlined"
+                 title="Delete this dataset">
+                <span class="icon"><i class="fas fa-trash"></i></span>
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="notification is-info is-light">
+      <p>No datasets have been uploaded yet.</p>
+      <p>
+        <a href="{% url 'dataexplorer:upload' %}">Upload your first dataset</a>
+        to get started.
+      </p>
+    </div>
+    {% endif %}
+
+    <div class="buttons">
+      <a href="{% url 'dataexplorer:dashboard' %}" class="button is-light">
+        <span class="icon"><i class="fas fa-arrow-left"></i></span>
+        <span>Back to Dashboard</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+// Close notification on delete button click
+document.querySelectorAll('.notification .delete').forEach(function(button) {
+  button.addEventListener('click', function() {
+    this.parentElement.remove();
+  });
+});
+</script>
+{% endblock content %}

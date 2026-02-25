@@ -41,10 +41,12 @@
               <div class="cell is-col-span-2">
                 {% include 'dataexplorer/filter/modalities.html' with form=form %}
               </div>
+                {% comment%} pour enlever le filtre contra sur le siteweb
               <div class="cell">
                 {% include 'dataexplorer/involvement.html' with form=form side='contra' %}
               </div>
-              <div class="cell">
+              {% endcomment%}
+              <div class="cell is-col-span-2">
                 {% include 'dataexplorer/involvement.html' with form=form side='ipsi' %}
               </div>
               <div class="cell is-col-span-2">

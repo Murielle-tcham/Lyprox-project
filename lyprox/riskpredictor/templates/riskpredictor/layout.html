@@ -40,7 +40,10 @@
             <div class="fixed-grid has-1-cols is-height-100">
               <div class="grid is-height-100">
                 <div class="cell is-col-span-1">
+                  {% comment %}
                   {% include 'riskpredictor/boxes/tumor.html' with form=form is_midline=checkpoint.is_midline %}
+                  pour le cancer du cou {% endcomment %}
+                  {% include 'riskpredictor/boxes/tumor.html' with form=form is_midline=checkpoint.is_midline is_breast=checkpoint.is_breast %}
                 </div>
                 <div class="cell is-col-span-1">
                   {% include 'riskpredictor/boxes/spec_sens.html' %}

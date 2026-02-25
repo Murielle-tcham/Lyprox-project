@@ -37,5 +37,19 @@
       {% comment %} {% include 'dataexplorer/three_way_toggle_stats.html' with stats=stats field='midext' show_percent=show_percent %} {% endcomment %}
     </div>
     {% endif %}
+    {% if is_breast %}
+    <div class="cell is-flex is-flex-direction-column is-justify-content-center">
+      <label for="{{ form.subtype.id_for_label }}" class="label is-justify-self-center has-text-centered has-text-weight-normal mb-0">
+        Molecular Subtype
+      </label>
+      <div class="field is-flex is-justify-content-center">
+        <div class="control">
+          <div class="select">
+            {{ form.subtype }}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
   </div>
 </div>

@@ -132,7 +132,24 @@ REFERENCES = [
 ]
 """List of DOIs of our works on lymphatic tumor progression modelling and data."""
 
-LNLS = ["I", "Ia", "Ib", "II", "IIa", "IIb", "III", "IV", "V", "Va", "Vb", "VII"]
+#LNLS = ["I", "Ia", "Ib", "II", "IIa", "IIb", "III", "IV", "V", "Va", "Vb", "VII"]
+LNLS = ["I", "II", "III", "IV"]
+
+#Personalized LNLs for breast cancer (in addition to the ENT LNLs)
+CUSTOM_LNLS = ["IMC", "Rotter", "rmq", "intra", "retropectoral", "mamelon", "internal"]
+
+# All combined LLN (ORL + breast)
+ALL_LNLS = LNLS + CUSTOM_LNLS
+
+# Custom modalities configuration (additional to lydata defaults)
+# Each modality needs 'spec' (specificity) and 'sens' (sensitivity) values
+CUSTOM_MODALITIES = {
+    "ultrasound": {"spec": 0.8, "sens": 0.8},
+    "SLNB": {"spec": 0.95, "sens": 0.95},  # Sentinel Lymph Node Biopsy
+}
+
+# Modalities to exclude from the UI (not present in your datasets)
+EXCLUDED_MODALITIES = ["diagnostic_consensus", "pCT", "CT"]
 
 
 class TStages(models.IntegerChoices):
@@ -145,6 +162,31 @@ class TStages(models.IntegerChoices):
     T2 = 2, "T2"
     T3 = 3, "T3"
     T4 = 4, "T4"
+
+
+# ============================================================================
+# Breast Cancer Specific Enums
+# ============================================================================
+
+class BreastSubtypes(models.TextChoices):
+    """Molecular subtypes for breast cancer."""
+    LUMINAL_A = "Luminal A", "Luminal A"
+    LUMINAL_B = "Luminal B", "Luminal B"
+    HER2_POSITIVE = "HER2+", "HER2+"
+    TRIPLE_NEGATIVE = "Triple negative", "Triple negative"
+
+
+class Laterality(models.TextChoices):
+    """Tumor laterality (side)."""
+    LEFT = "left", "Left"
+    RIGHT = "right", "Right"
+
+
+class MenopauseStatus(models.TextChoices):
+    """Menopausal status."""
+    PRE = "Préménopause", "Premenopausal"
+    PERI = "Périménopause", "Perimenopausal"
+    POST = "Postménopause", "Postmenopausal"
 
 
 CSRF_COOKIE_SECURE = not DEBUG

@@ -29,6 +29,81 @@
       {{ form.midext }}
       {% include 'dataexplorer/three_way_toggle_stats.html' with stats=stats field='midext' show_percent=show_percent %}
     </div>
+
+    {# Breast Cancer Specific Fields #}
+    <div class="cell is-flex is-flex-direction-column is-justify-content-center">
+      {{ form.multifocal }}
+      {% include 'dataexplorer/three_way_toggle_stats.html' with stats=stats field='multifocal' show_percent=show_percent %}
+    </div>
+  </div>
+
+  {# Breast Cancer: Molecular Subtype #}
+  <p class="title is-5">Molecular Subtype</p>
+  <div class="columns">
+    <div class="column">
+      <div class="field is-grouped is-grouped-multiline">
+        {% for checkbox in form.subtype %}
+        <div class="control">
+          {{ checkbox.tag }}
+          <div class="tumor buttons has-addons">
+            <label for="{{ checkbox.id_for_label }}" class="button is-small is-link is-light">
+              <span>{{ checkbox.choice_label }}</span>
+            </label>
+            <div class="button is-small is-static">
+              <span class="stats" data-statfield="subtype"
+                data-key="{{ checkbox.data.value }}">{% if show_percent %}{{ stats.subtype|get_percent:checkbox.data.value }}%{% else %}{{ stats.subtype|get:checkbox.data.value }}{% endif %}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {# Breast Cancer: Laterality #}
+  <p class="title is-5">Laterality</p>
+  <div class="columns">
+    <div class="column">
+      <div class="field is-grouped is-grouped-multiline">
+        {% for checkbox in form.laterality %}
+        <div class="control">
+          {{ checkbox.tag }}
+          <div class="tumor buttons has-addons">
+            <label for="{{ checkbox.id_for_label }}" class="button is-small is-link is-light">
+              <span>{{ checkbox.choice_label }}</span>
+            </label>
+            <div class="button is-small is-static">
+              <span class="stats" data-statfield="laterality"
+                data-key="{{ checkbox.data.value }}">{% if show_percent %}{{ stats.laterality|get_percent:checkbox.data.value }}%{% else %}{{ stats.laterality|get:checkbox.data.value }}{% endif %}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {# Breast Cancer: Menopausal Status #}
+  <p class="title is-5">Menopausal Status</p>
+  <div class="columns">
+    <div class="column">
+      <div class="field is-grouped is-grouped-multiline">
+        {% for checkbox in form.menopause %}
+        <div class="control">
+          {{ checkbox.tag }}
+          <div class="tumor buttons has-addons">
+            <label for="{{ checkbox.id_for_label }}" class="button is-small is-link is-light">
+              <span>{{ checkbox.choice_label }}</span>
+            </label>
+            <div class="button is-small is-static">
+              <span class="stats" data-statfield="menopause"
+                data-key="{{ checkbox.data.value }}">{% if show_percent %}{{ stats.menopause|get_percent:checkbox.data.value }}%{% else %}{{ stats.menopause|get:checkbox.data.value }}{% endif %}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
   </div>
 
   <p class="title is-5">T-Category</p>

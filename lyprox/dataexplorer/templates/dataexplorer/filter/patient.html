@@ -18,22 +18,35 @@
   </div>
 
   <div class="grid">
+    {% comment %}
+    on rétire les différentes colonnes smoke, hpv, eurgery au niveau du view sur l'affichage du site web
     <div class="cell is-flex is-flex-direction-column is-justify-content-center">
       {{ form.smoke }}
       {% include 'dataexplorer/three_way_toggle_stats.html' with stats=stats field='smoke' show_percent=show_percent %}
     </div>
+
+
     <div class="cell is-flex is-flex-direction-column is-justify-content-center">
       {{ form.hpv }}
       {% include 'dataexplorer/three_way_toggle_stats.html' with stats=stats field='hpv' show_percent=show_percent %}
     </div>
 
+
     <div class="cell is-flex is-flex-direction-column is-justify-content-center">
       {{ form.surgery }}
       {% include 'dataexplorer/three_way_toggle_stats.html' with stats=stats field='surgery' show_percent=show_percent %}
     </div>
+
+
     <div class="cell is-flex is-flex-direction-column is-justify-content-center">
       {{ form.is_n_plus }}
       {% include 'dataexplorer/three_way_toggle_stats.html' with stats=stats field='is_n_plus' show_percent=show_percent %}
+    </div>
+   {% endcomment %}
+    {# Breast Cancer Specific Fields #}
+    <div class="cell is-flex is-flex-direction-column is-justify-content-center">
+      {{ form.neoadjuvant }}
+      {% include 'dataexplorer/three_way_toggle_stats.html' with stats=stats field='neoadjuvant' show_percent=show_percent %}
     </div>
   </div>
 </div>

@@ -61,5 +61,32 @@
         "country": "CH",
         "phone": "+41628384141",
         "logo": "logos/ksa.png"
+    },
+    {
+      "name": "Institut Jules Bordet",
+      "shortname": "Institut Jules Bordet ",
+      "street": "Rue Meylemeersch 90, 1070 Bruxelles",
+      "city": "Bruxelles",
+      "country": "Belgique",
+      "phone": "+3225413111",
+      "logo": "logos/logo.png"
+    },
+    {
+      "name": "Hôpital Universitaire de Bruxelles ",
+      "shortname": "HUB",
+      "street": "Avenue Franklin Roosevelt 50, 1050 Bruxelles",
+      "city": "Bruxelles",
+      "country": "Belgique",
+      "phone": "+3225555555",
+      "logo": "logos/hub.png"
+    },
+    {
+      "name": "Université Libre de Bruxelles ",
+      "shortname": "ULB",
+      "street": "Avenue Franklin Roosevelt 50, 1050 Bruxelles",
+      "city": "Bruxelles",
+      "country": "Belgique",
+      "phone": "+3226502111",
+      "logo": "logos/ulb.png"
     }
 ]

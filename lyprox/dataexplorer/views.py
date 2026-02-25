@@ -34,13 +34,18 @@ import json
 import logging
 
 import pandas as pd
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import HttpRequest, HttpResponseBadRequest
 from django.http.response import HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from lydata.utils import get_default_modalities
 
-from lyprox.dataexplorer.forms import DataexplorerForm
+from lyprox.accounts.models import Institution
+from lyprox.dataexplorer.forms import DataexplorerForm, DatasetUploadForm
+from lyprox.dataexplorer.models import DatasetModel
 from lyprox.dataexplorer.query import Statistics, execute_query
 from lyprox.dataexplorer.utils import style_table
 
@@ -136,7 +141,14 @@ def update_data_stats(request: HttpRequest) -> JsonResponse:
 def render_data_table(request: HttpRequest, page_idx: int) -> HttpResponse:
     """Render the `pandas.DataFrame` currently displayed in the dashboard."""
     _, patients = _get_form_and_patients_from_request(request)
-    patients["tumor", "core", "extension"] = patients.ly.midext.astype("boolean")
+
+    #Modification effectuée ici
+    # Only add extension column if midext exists (ORL datasets)
+    try:
+        patients["tumor", "core", "extension"] = patients.ly.midext.astype("boolean")
+    except (KeyError, AttributeError):
+        # midext column doesn't exist (e.g., breast cancer datasets)
+        pass
 
     paginator = Paginator(object_list=patients, per_page=15)
     page = paginator.get_page(page_idx)
@@ -164,4 +176,91 @@ def make_csv_download(request: HttpRequest) -> HttpResponse:
         headers={
             "Content-Disposition": 'attachment; filename="patients.csv"',
         },
+    )
+
+
+@login_required
+def upload_dataset_view(request: HttpRequest) -> HttpResponse:
+    """View for uploading a new dataset."""
+    if request.method == "POST":
+        form = DatasetUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            # Get or create institution
+            shortname = form.cleaned_data["institution_shortname"].lower()
+            institution, created = Institution.objects.get_or_create(
+                shortname__iexact=shortname,
+                defaults={
+                    "shortname": shortname.upper(),
+                    "name": shortname.upper(),
+                    "street": "",
+                    "city": "",
+                    "country": "US",
+                    "phone": "",
+                },
+            )
+
+            # Create the dataset model
+            dataset = DatasetModel(
+                year=form.cleaned_data["year"],
+                institution=institution,
+                subsite=form.cleaned_data["subsite"].lower(),
+                uploaded_file=form.cleaned_data["file"],
+                uploaded_by=request.user,
+                is_uploaded=True,
+                is_private=False,
+                last_pushed=timezone.now(),
+                repo_name="",
+                ref="",
+            )
+            dataset.save()
+
+            messages.success(
+                request,
+                f"Dataset '{dataset.name}' uploaded successfully!",
+            )
+            return redirect("dataexplorer:dashboard")
+    else:
+        form = DatasetUploadForm()
+
+    return render(
+        request,
+        "dataexplorer/upload.html",
+        {"form": form},
+    )
+
+
+@login_required
+def list_uploaded_datasets_view(request: HttpRequest) -> HttpResponse:
+    """View to list all uploaded datasets."""
+    datasets = DatasetModel.objects.filter(is_uploaded=True).order_by("-upload_date")
+    return render(
+        request,
+        "dataexplorer/uploaded_list.html",
+        {"datasets": datasets},
+    )
+
+
+@login_required
+def delete_uploaded_dataset_view(request: HttpRequest, pk: int) -> HttpResponse:
+    """View to delete an uploaded dataset (only by uploader or admin)."""
+    dataset = get_object_or_404(DatasetModel, pk=pk, is_uploaded=True)
+
+    # Only allow deletion by uploader or admin
+    if request.user != dataset.uploaded_by and not request.user.is_staff:
+        messages.error(request, "You can only delete datasets you uploaded.")
+        return redirect("dataexplorer:uploaded_list")
+
+    if request.method == "POST":
+        dataset_name = dataset.name
+        # Delete the file
+        if dataset.uploaded_file:
+            dataset.uploaded_file.delete(save=False)
+        dataset.delete()
+        messages.success(request, f"Dataset '{dataset_name}' deleted successfully.")
+        return redirect("dataexplorer:uploaded_list")
+
+    return render(
+        request,
+        "dataexplorer/delete_confirm.html",
+        {"dataset": dataset},
     )
