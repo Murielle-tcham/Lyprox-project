@@ -247,9 +247,6 @@ class MolecularSubtypeUnilateral(
         """
         params = self.luminal_a.get_lnl_spread_params(as_flat=as_flat)
 
-        if as_flat or not as_dict:
-            params = utils.flatten(params)
-
         return params if as_dict else params.values()
 
     def get_spread_params(
@@ -302,13 +299,6 @@ class MolecularSubtypeUnilateral(
             sub_kwargs.update(kwargs.get(name, {}))
             sub_model = getattr(self, name)
             args = sub_model.set_tumor_spread_params(*args, **sub_kwargs)
-
-        # Synchronize LNL edges from luminal_a to all others
-        for name in SUBTYPES[1:]:
-            utils.synchronize_params(
-                get_from=self.luminal_a.graph.lnl_edges,
-                set_to=getattr(self, name).graph.lnl_edges,
-            )
 
         return args
 

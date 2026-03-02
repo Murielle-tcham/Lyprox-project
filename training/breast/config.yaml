@@ -1,0 +1,132 @@
+version: 1
+
+# ──────────────────────────────────────────────────────────────────────────────
+# GRAPHE LYMPHATIQUE
+# Doit refléter exactement breast_model_instance.py.
+# Utilisé uniquement pour la validation pydantic (construction réelle via
+# external_file ci-dessous).
+# ──────────────────────────────────────────────────────────────────────────────
+graph:
+  tumor:
+    T:
+      - I
+      - IMC
+  lnl:
+    I:
+      - II
+      - Rotter
+    II:
+      - III
+    III:
+      - IV
+    IV: []
+    IMC:
+      - IV
+    Rotter:
+      - III
+
+# ──────────────────────────────────────────────────────────────────────────────
+# MODÈLE
+# external_file : chemin vers le fichier Python qui instancie le modèle sein.
+# Quand external_file est défini, graph ci-dessus est ignoré pour la
+# construction (mais reste requis par pydantic).
+# ──────────────────────────────────────────────────────────────────────────────
+model:
+  external_file: breast_model_instance.py
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DISTRIBUTIONS SUR LE TEMPS DE DIAGNOSTIC
+# early (T1-T2) : distribution fixée (p=0.3 non appris)
+# late  (T3-T4) : distribution paramétrique (p appris pendant l'entraînement)
+# ──────────────────────────────────────────────────────────────────────────────
+distributions:
+  early:
+    kind: frozen
+    func: binomial
+    params:
+      p: 0.3
+
+  late:
+    kind: parametric
+    func: binomial
+    params:
+      p: 0.6   # valeur initiale seulement, sera optimisée par MCMC
+
+# ──────────────────────────────────────────────────────────────────────────────
+# MODALITÉS DIAGNOSTIQUES
+# Spécifié selon les modalités présentes dans data.csv.
+# spec = spécificité, sens = sensibilité (valeurs tirées de la littérature).
+# kind: clinical    = imagerie / clinique (peut avoir des faux positifs)
+#       pathological = histologie (référence, spec=sens=1.0)
+# ──────────────────────────────────────────────────────────────────────────────
+modalities:
+  ultrasound:
+    spec: 0.80
+    sens: 0.80
+    kind: clinical
+
+  MRI:
+    spec: 0.88
+    sens: 0.84
+    kind: clinical
+
+  FNA:
+    spec: 0.95
+    sens: 0.85
+    kind: clinical
+
+  SLNB:
+    spec: 0.95
+    sens: 0.95
+    kind: clinical
+
+  pathology:
+    spec: 1.0
+    sens: 1.0
+    kind: pathological
+
+  PET:
+    spec: 0.86
+    sens: 0.79
+    kind: clinical
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DONNÉES PATIENTS
+# source  : chemin vers votre fichier CSV (relatif à ce dossier)
+# side    : côté du sein analysé (ipsi = côté de la tumeur)
+# mapping : conversion T-stage numérique → early/late
+# ──────────────────────────────────────────────────────────────────────────────
+data:
+  source: data.csv
+  side: ipsi
+  mapping:
+    0: early
+    1: early
+    2: early
+    3: late
+    4: late
+
+# ──────────────────────────────────────────────────────────────────────────────
+# PARAMÈTRES MCMC (algorithme d'entraînement)
+# storage_file    : fichier de sortie contenant les échantillons appris
+# history_file    : suivi de la convergence (optionnel, utile pour vérifier)
+# cores           : null = pas de parallélisme (recommandé sur Windows)
+# walkers_per_dim : nb de "marcheurs" par dimension (ici 14 × 20 = 280)
+# burnin_steps    : null = burn-in jusqu'à convergence automatique
+# num_steps       : nb d'étapes de sampling réel après burn-in
+# thin_by         : garder 1 échantillon sur 10 (réduit la corrélation)
+# check_interval  : vérifier la convergence tous les N pas
+# trust_factor    : critère de confiance de l'autocorrélation
+# relative_thresh : seuil de convergence (5% de changement relatif)
+# ──────────────────────────────────────────────────────────────────────────────
+sampling:
+  storage_file: samples.hdf5
+  history_file: history.csv
+  cores: null
+  walkers_per_dim: 20
+  burnin_steps: null
+  num_steps: 3000
+  thin_by: 10
+  check_interval: 50
+  trust_factor: 50.0
+  relative_thresh: 0.05
