@@ -25,10 +25,12 @@
       {% include 'dataexplorer/three_way_toggle_stats.html' with stats=stats field='central' show_percent=show_percent %}
     </div>
 
+    {% if stats.midext.True or stats.midext.False %}
     <div class="cell is-flex is-flex-direction-column is-justify-content-center">
       {{ form.midext }}
       {% include 'dataexplorer/three_way_toggle_stats.html' with stats=stats field='midext' show_percent=show_percent %}
     </div>
+    {% endif %}
 
     {# Breast Cancer Specific Fields #}
     <div class="cell is-flex is-flex-direction-column is-justify-content-center">

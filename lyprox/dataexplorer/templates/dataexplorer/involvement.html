@@ -107,13 +107,7 @@
         {% include 'barplot.html' with lnl="Rotter "|concat:side|concat:"lateral" stats=stats lnl_key=lnl_key show_percent=show_percent %}
         {% endwith %}
       </tr>
-      <tr>
-        <td colspan="2">rmq</td>
-        {% with side|concat:'_rmq' as lnl_key %}
-        <td>{{ form|get:lnl_key }}</td>
-        {% include 'barplot.html' with lnl="rmq "|concat:side|concat:"lateral" stats=stats lnl_key=lnl_key show_percent=show_percent %}
-        {% endwith %}
-      </tr>
+
       <tr>
         <td colspan="2">intra</td>
         {% with side|concat:'_intra' as lnl_key %}

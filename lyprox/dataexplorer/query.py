@@ -469,12 +469,12 @@ class BaseStatistics(BaseModel):
             if name in breast_cancer_column_paths:
                 col_path = breast_cancer_column_paths[name]
                 if col_path in table.columns:
-                    # For neoadjuvant and multifocal, convert "yes"/"no" strings to True/False
+                    # For neoadjuvant and multifocal, convert "yes"/"no" strings or 1/2 integers to True/False
                     if name in ["neoadjuvant", "multifocal"]:
                         column = table[col_path].copy()
-                        # Map string values to booleans
-                        column = column.map(lambda x: True if str(x).lower() == "yes"
-                                           else (False if str(x).lower() == "no" else None))
+                        # Map string values ("yes"/"no") or integer codes (2=yes, 1=no, 9=unknown) to booleans
+                        column = column.map(lambda x: True if str(x).lower() in ("yes", "2")
+                                           else (False if str(x).lower() in ("no", "1") else None))
                         stats[name] = safe_value_counts(column)
                     else:
                         stats[name] = safe_value_counts(table[col_path])

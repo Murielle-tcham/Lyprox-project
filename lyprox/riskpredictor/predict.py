@@ -141,7 +141,9 @@ def create_risks_fields_and_kwargs(
             if key not in keys_to_consider:
                 continue
 
-            if isinstance(model, Unilateral | HPVUnilateral):
+            #if isinstance(model, Unilateral | HPVUnilateral): ## spécifique au cancer du sein
+            from lyprox.riskpredictor.breast_model import MolecularSubtypeUnilateral
+            if isinstance(model, Unilateral | HPVUnilateral | MolecularSubtypeUnilateral):
                 involvement = {lnl: True}
             else:
                 involvement = {side: {lnl: True}}

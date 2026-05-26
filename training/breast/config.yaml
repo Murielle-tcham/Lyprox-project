@@ -54,41 +54,22 @@ distributions:
 
 # ──────────────────────────────────────────────────────────────────────────────
 # MODALITÉS DIAGNOSTIQUES
-# Spécifié selon les modalités présentes dans data.csv.
 # spec = spécificité, sens = sensibilité (valeurs tirées de la littérature).
 # kind: clinical    = imagerie / clinique (peut avoir des faux positifs)
 #       pathological = histologie (référence, spec=sens=1.0)
+#
+# NOTE : Pour l'entraînement, on n'utilise que pathology (référence histologique,
+# spec=sens=1.0). Utiliser plusieurs modalités rend la matrice d'observation
+# exponentiellement grande : avec n LNLs et k modalités → 2^(n×k) colonnes.
+# Avec 6 LNLs et 5 modalités : 2^30 colonnes = 512 GiB → infaisable.
+# Les autres modalités (ultrasound, MRI, etc.) sont utilisées à l'inférence
+# dans le riskpredictor, pas pendant le training.
 # ──────────────────────────────────────────────────────────────────────────────
 modalities:
-  ultrasound:
-    spec: 0.80
-    sens: 0.80
-    kind: clinical
-
-  MRI:
-    spec: 0.88
-    sens: 0.84
-    kind: clinical
-
-  FNA:
-    spec: 0.95
-    sens: 0.85
-    kind: clinical
-
-  SLNB:
-    spec: 0.95
-    sens: 0.95
-    kind: clinical
-
-  pathology:
+  max_llh:
     spec: 1.0
     sens: 1.0
     kind: pathological
-
-  PET:
-    spec: 0.86
-    sens: 0.79
-    kind: clinical
 
 # ──────────────────────────────────────────────────────────────────────────────
 # DONNÉES PATIENTS
@@ -123,9 +104,15 @@ sampling:
   storage_file: samples.hdf5
   history_file: history.csv
   cores: null
-  walkers_per_dim: 20
-  burnin_steps: null
-  num_steps: 3000
+  #entrainement final
+  #walkers_per_dim: 20
+  #burnin_steps: null
+  #num_steps: 3000
+
+  #entrainementpour un test
+  walkers_per_dim: 4
+  burnin_steps: 100
+  num_steps: 200
   thin_by: 10
   check_interval: 50
   trust_factor: 50.0

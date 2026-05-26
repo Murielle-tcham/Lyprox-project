@@ -136,7 +136,7 @@ REFERENCES = [
 LNLS = ["I", "II", "III", "IV"]
 
 #Personalized LNLs for breast cancer (in addition to the ENT LNLs)
-CUSTOM_LNLS = ["IMC", "Rotter", "rmq", "intra", "retropectoral", "mamelon", "internal"]
+CUSTOM_LNLS = ["IMC", "Rotter", "intra", "retropectoral", "mamelon", "internal"]
 
 # All combined LLN (ORL + breast)
 ALL_LNLS = LNLS + CUSTOM_LNLS
